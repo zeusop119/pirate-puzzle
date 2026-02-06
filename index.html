@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Pirate Treasure Quest – Hard Mode</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: "Trebuchet MS", Arial;
+  background: #f4e4bc;
+  text-align: center;
+}
+.screen { display: none; padding: 20px; }
+.active { display: block; }
+button {
+  font-size: 18px;
+  padding: 10px 20px;
+  margin: 6px;
+}
+#hud {
+  background: #2b1b0f;
+  color: #fff;
+  padding: 10px;
+  display: flex;
+  justify-content: space-around;
+}
+#skull { font-size: 80px; animation: shake .4s infinite alternate; }
+@keyframes shake { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+#compass { font-size: 70px; animation: spin 4s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+</head>
+
+<body>
+
+<div id="hud">
+  <div>⏱️ Time: <span id="time">90</span>s</div>
+  <div>☠️ Lives: <span id="lives">3</span></div>
+</div>
+
+<audio id="music" src="https://www.soundjay.com/misc/sounds/pirate-ship-horn-01.mp3" loop></audio>
+<audio id="fail" src="https://www.soundjay.com/misc/sounds/fail-buzzer-01.mp3"></audio>
+<audio id="win" src="https://www.soundjay.com/misc/sounds/coins-1.mp3"></audio>
+
+<div id="s1" class="screen active">
+  <h1>🏴‍☠️ Hard Mode</h1>
+  <p>Only true captains survive.</p>
+  <button onclick="next(2)">Begin</button>
+</div>
+
+<div id="s2" class="screen">
+  <h2>🧭 The Compass Lies</h2>
+  <div id="compass">🧭</div>
+  <p>The compass spins — trust logic, not direction.</p>
+  <button onclick="next(3)">Press On</button>
+</div>
+
+<div id="s3" class="screen">
+  <h2>☠️ Skull Lock</h2>
+  <div id="skull">☠️</div>
+  <p>
+    "I speak without a mouth,<br>
+    I hear without ears.<br>
+    I have no body,<br>
+    yet I come alive with wind."
+  </p>
+  <input id="code" placeholder="answer">
+  <br>
+  <button onclick="checkCode()">Unlock</button>
+  <p id="msg"></p>
+</div>
+
+<div id="s4" class="screen">
+  <h2>🗺️ Three Islands</h2>
+  <p>Only one lies east of the rising sun.</p>
+  <button onclick="wrong()">Skull Reef</button>
+  <button onclick="next(5)">Sunrise Cay</button>
+  <button onclick="wrong()">Dead Man’s Isle</button>
+</div>
+
+<div id="s5" class="screen">
+  <h1>💰 TREASURE CLAIMED</h1>
+  <button onclick="next(6)">Claim Rank</button>
+</div>
+
+<div id="s6" class="screen">
+  <h1>🏆 LEGENDARY CAPTAIN 🏆</h1>
+  <p>You escaped the curse.</p>
+</div>
+
+<div id="lose" class="screen">
+  <h1>☠️ DOOMED</h1>
+  <p>The sea claims another soul.</p>
+</div>
+
+<script>
+let time = 90;
+let lives = 3;
+document.getElementById("music").play();
+
+const timer = setInterval(() => {
+  time--;
+  document.getElementById("time").innerText = time;
+  if (time <= 0) end();
+}, 1000);
+
+function vibrate() {
+  if (navigator.vibrate) navigator.vibrate(300);
+}
+
+function next(n) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("s" + n)?.classList.add("active");
+}
+
+function wrong() {
+  lives--;
+  document.getElementById("lives").innerText = lives;
+  document.getElementById("fail").play();
+  vibrate();
+  if (lives <= 0) end();
+}
+
+function checkCode() {
+  const answer = document.getElementById("code").value.toLowerCase().trim();
+  if (answer === "echo") {
+    document.getElementById("win").play();
+    next(4);
+  } else {
+    wrong();
+    document.getElementById("msg").innerText = "☠️ Incorrect";
+  }
+}
+
+function end() {
+  clearInterval(timer);
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("lose").classList.add("active");
+}
+</script>
+
+</body>
+</html>
